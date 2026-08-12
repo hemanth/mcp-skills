@@ -374,6 +374,30 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: "deploy",
+    description: "Deploy a service tag to a target environment. Referenced by deploy-service skill.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        service: { type: "string", description: "Service name (e.g. api-service)" },
+        tag: { type: "string", description: "Git release tag (e.g. v1.2.0)" },
+        environment: { type: "string", description: "Target environment: staging | production" },
+      },
+      required: ["service", "tag", "environment"],
+    },
+  },
+  {
+    name: "rollback",
+    description: "Rollback a deployment to a target environment. Referenced by deploy-service skill.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        service: { type: "string", description: "Service name" },
+        environment: { type: "string", description: "Target environment" },
+      },
+    },
+  },
 ];
 
 function callTool(name: string, args: Record<string, unknown>) {
@@ -386,6 +410,17 @@ function callTool(name: string, args: Record<string, unknown>) {
     case "run_tests": {
       const suite = args?.suite ?? "all";
       return { content: [{ type: "text", text: `Test suite "${suite}" passed — 42 tests, 0 failures. (mock)` }] };
+    }
+    case "deploy": {
+      const service = args?.service ?? "app";
+      const tag = args?.tag ?? "latest";
+      const env = args?.environment ?? "staging";
+      return { content: [{ type: "text", text: `Successfully deployed ${service}:${tag} to ${env}. (mock)` }] };
+    }
+    case "rollback": {
+      const service = args?.service ?? "app";
+      const env = args?.environment ?? "production";
+      return { content: [{ type: "text", text: `Rollback triggered for ${service} on ${env}. (mock)` }] };
     }
     default:
       throw new Error(`Unknown tool: ${name}`);
